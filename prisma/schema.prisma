@@ -1,0 +1,64 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String   @id @default(cuid())
+  username            String   @unique
+  email               String   @unique
+  password            String
+  firstName           String
+  lastName            String
+  phone               String?
+  avatar              String?  // NEW: Profile picture
+  role                String   @default("MEMBER")
+  resetToken          String?
+  resetTokenExpires   DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  workers Worker[]
+}
+
+model Worker {
+  id          String   @id @default(cuid())
+  firstName   String
+  lastName    String
+  email       String
+  phone       String?
+  address     String?
+  dateOfBirth DateTime?
+  gender      String?
+  occupation  String?
+  skills      String?
+  notes       String?
+  role        String?
+  image       String?  // Keep for worker-specific images
+  avatar      String?  // NEW: Profile picture
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+
+  ministries Ministry[]
+}
+
+model Ministry {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workers Worker[]
+}
