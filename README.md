@@ -1,0 +1,253 @@
+# 🏛️ Church Workers Management System - Backend
+
+A robust, secure, and scalable backend API for managing church workers, ministries, and member authentication. Built with Express.js, TypeScript, and PostgreSQL.
+
+![Node.js](https://img.shields.io/badge/Node.js-18+-green)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)
+![Express.js](https://img.shields.io/badge/Express.js-4.18-lightgrey)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue)
+![Prisma](https://img.shields.io/badge/Prisma-5.0-purple)
+
+## 🚀 Features
+
+### 🔐 Authentication & Security
+- **JWT-based authentication** with secure token management
+- **User registration & login** with email/username support
+- **Password reset flow** with email integration
+- **Role-based access control** (Admin, Member)
+- **Protected API routes** with middleware
+- **Password hashing** with bcrypt
+
+### 👥 User Management
+- **User profiles** with personal information
+- **Profile picture upload** with Cloudinary integration
+- **Avatar management** (upload/remove)
+- **User role management**
+
+### 📊 Workers & Ministries
+- **Worker management** with detailed profiles
+- **Ministry assignment** for workers
+- **Worker status tracking** (Active, Inactive, On Break)
+- **Search and filter** capabilities
+- **Database seeding** with sample data
+
+### 📧 Email System
+- **Transactional emails** for password reset
+- **Professional email templates**
+- **Ethereal Email integration** for development
+- **Ready for production** email services
+
+### 🛠️ Technical Features
+- **TypeScript** for type safety
+- **Prisma ORM** for database management
+- **Express.js** with modern middleware
+- **CORS enabled** for frontend integration
+- **Environment-based configuration**
+- **Comprehensive error handling**
+
+## 📋 API Documentation
+
+### Authentication Endpoints
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| POST | /api/auth/register | Register new user | No |
+| POST | /api/auth/login | User login | No |
+| POST | /api/auth/forgot-password | Request password reset | No |
+| POST | /api/auth/reset-password | Reset password with token | No |
+| GET | /api/auth/profile | Get user profile | Yes |
+| POST | /api/auth/avatar | Upload profile picture | Yes |
+| DELETE | /api/auth/avatar | Remove profile picture | Yes |
+
+### Workers Endpoints
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| GET | /api/workers | List all workers | No |
+| GET | /api/workers/:id | Get worker by ID | No |
+| GET | /api/workers/role/:role | Get workers by role | No |
+
+### System Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/health | Health check |
+| GET | /api/ministries | List ministries |
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js 18+
+- PostgreSQL database
+- npm or yarn
+
+### Installation
+
+1. **Clone the repository**
+   \`\`\`bash
+   git clone https://github.com/shalomspage/church-workers-backend.git
+   cd church-workers-backend
+   \`\`\`
+
+2. **Install dependencies**
+   \`\`\`bash
+   npm install
+   \`\`\`
+
+3. **Set up environment variables**
+   \`\`\`bash
+   cp .env.example .env
+   # Edit .env with your configuration
+   \`\`\`
+
+4. **Set up database**
+   \`\`\`bash
+   # Generate Prisma client
+   npx prisma generate
+   
+   # Push schema to database
+   npx prisma db push
+   
+   # Seed with sample data
+   npm run db:seed
+   \`\`\`
+
+5. **Start development server**
+   \`\`\`bash
+   npm run dev
+   \`\`\`
+
+The API will be running at http://localhost:3001
+
+## ⚙️ Environment Variables
+
+Create a .env file in the root directory:
+
+\`\`\`env
+# Server
+NODE_ENV=development
+BACKEND_PORT=3001
+
+# Database
+DATABASE_URL="postgresql://user:password@localhost:5432/church_workers"
+
+# JWT
+JWT_SECRET=your-super-secure-jwt-secret
+
+# Frontend (for CORS)
+FRONTEND_URL=http://localhost:3000
+
+# Email (Development - Ethereal Email)
+SMTP_HOST=smtp.ethereal.email
+SMTP_PORT=587
+SMTP_USER=your-ethereal-email
+SMTP_PASS=your-ethereal-password
+
+# Cloudinary (for profile pictures)
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+\`\`\`
+
+## 🗄️ Database Schema
+
+### Users
+- Authentication and profile information
+- Role-based permissions
+- Password reset tokens
+
+### Workers
+- Detailed worker profiles
+- Ministry assignments
+- Contact information and skills
+
+### Ministries
+- Church ministry definitions
+- Worker relationships
+- Ministry descriptions
+
+## 🛠️ Development
+
+### Available Scripts
+
+\`\`\`bash
+npm run dev          # Start development server with hot reload
+npm run build        # Build TypeScript to JavaScript
+npm start           # Start production server
+npm run db:seed     # Seed database with sample data
+npm run db:studio   # Open Prisma Studio for database management
+npm run db:push     # Push schema changes to database
+\`\`\`
+
+### Project Structure
+
+\`\`\`
+src/
+├── controllers/     # Route handlers
+├── middleware/      # Authentication & validation
+├── routes/          # Express route definitions
+├── services/        # Business logic
+├── utils/           # Utilities (email, upload, etc.)
+├── app.ts          # Express app configuration
+└── server.ts       # Server entry point
+\`\`\`
+
+## 🚀 Deployment
+
+### Deploy to Render.com
+
+1. **Push to GitHub**
+2. **Connect repository to Render**
+3. **Auto-deploy** with render.yaml configuration
+4. **Environment variables** set in Render dashboard
+
+### Production Build
+
+\`\`\`bash
+npm run build
+npm start
+\`\`\`
+
+## 🧪 Testing
+
+### API Testing with Postman
+
+Use the provided endpoints:
+
+\`\`\`bash
+# Health check
+curl http://localhost:3001/api/health
+
+# Register user
+curl -X POST http://localhost:3001/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "testuser",
+    "email": "test@church.org",
+    "password": "password123",
+    "firstName": "Test",
+    "lastName": "User"
+  }'
+\`\`\`
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (git checkout -b feature/amazing-feature)
+3. Commit your changes (git commit -m 'Add amazing feature')
+4. Push to the branch (git push origin feature/amazing-feature)
+5. Open a Pull Request
+
+## 📝 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 🙏 Acknowledgments
+
+- Built for church administration and volunteer management
+- Designed with scalability and security in mind
+- Perfect for churches of all sizes
+
+---
+
+**Built with ❤️ for the Church Community**
