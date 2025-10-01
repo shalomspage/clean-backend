@@ -251,3 +251,80 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ---
 
 **Built with ❤️ for the Church Community**
+
+### Events Endpoints
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| GET | /api/events | List all events (with filters) | No |
+| GET | /api/events/:id | Get event details | No |
+| POST | /api/events | Create new event | Yes |
+| PUT | /api/events/:id | Update event | Yes |
+| DELETE | /api/events/:id | Delete event | Yes |
+| POST | /api/events/:id/rsvp | RSVP to event | Yes |
+
+#### Event Types:
+- `SERVICE` - Regular worship services
+- `MEETING` - Bible studies, prayer meetings
+- `OUTREACH` - Community service events
+- `SPECIAL` - Special events, conferences
+- `SOCIAL` - Fellowship events
+
+#### Event Filters:
+- `ministry` - Filter by ministry ID
+- `type` - Filter by event type
+- `status` - Filter by event status
+- `fromDate` & `toDate` - Date range filter
+- `page` & `limit` - Pagination
+
+### Attendance Endpoints
+
+| Method | Endpoint | Description | Auth Required | Role Required |
+|--------|----------|-------------|---------------|---------------|
+| POST | /api/attendance/events/:eventId/check-in | Check in to event | Yes | Member |
+| POST | /api/attendance/events/:eventId/check-out | Check out from event | Yes | Member |
+| GET | /api/attendance/user/history | Get user attendance history | Yes | Member |
+| GET | /api/attendance/events/:eventId | Get event attendance | Yes | Admin |
+| GET | /api/attendance/analytics | Get attendance analytics | Yes | Admin |
+| POST | /api/attendance/manual | Manual attendance entry | Yes | Admin |
+
+#### Attendance Status:
+- `PRESENT` - Attended on time
+- `LATE` - Arrived after start time
+- `ABSENT` - Marked as absent
+- `EXCUSED` - Absent with valid reason
+
+#### Query Parameters:
+- `days` - Number of days for history (default: 30)
+- `date` - Specific date for event attendance
+- `startDate` & `endDate` - Date range for analytics
+- `ministry` - Filter by ministry for analytics
+
+### Notification Endpoints
+
+| Method | Endpoint | Description | Auth Required | Role Required |
+|--------|----------|-------------|---------------|---------------|
+| GET | /api/notifications | Get user notifications | Yes | Member |
+| PATCH | /api/notifications/:id/read | Mark notification as read | Yes | Member |
+| PATCH | /api/notifications/read-all | Mark all as read | Yes | Member |
+| GET | /api/notifications/preferences | Get user preferences | Yes | Member |
+| PUT | /api/notifications/preferences | Update preferences | Yes | Member |
+| POST | /api/notifications/announcements | Create announcement | Yes | Admin |
+| POST | /api/notifications/events/:eventId/reminders | Send event reminders | Yes | Admin |
+
+#### Notification Types:
+- `ANNOUNCEMENT` - Church-wide announcements
+- `EVENT_REMINDER` - Event reminders for RSVP'd users
+- `SYSTEM` - System notifications
+- `PRAYER_REQUEST` - Prayer request notifications
+
+#### Priority Levels:
+- `LOW` - Informational notifications
+- `NORMAL` - Regular notifications
+- `HIGH` - Important announcements
+- `URGENT` - Critical updates
+
+#### User Preferences:
+- Email, SMS, and push notification settings
+- Event reminder timing (hours before event)
+- Alert types (announcements, prayer requests, etc.)

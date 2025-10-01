@@ -18,7 +18,7 @@ model User {
   firstName           String
   lastName            String
   phone               String?
-  avatar              String?  // NEW: Profile picture
+  avatar              String?
   role                String   @default("MEMBER")
   resetToken          String?
   resetTokenExpires   DateTime?
@@ -26,6 +26,11 @@ model User {
   updatedAt           DateTime @updatedAt
 
   workers Worker[]
+  events  Event[]    @relation("EventCreator")
+  rsvps   RSVP[]
+  attendances Attendance[]
+  notifications Notification[]
+  userPreferences UserPreferences?
 }
 
 model Worker {
@@ -41,8 +46,8 @@ model Worker {
   skills      String?
   notes       String?
   role        String?
-  image       String?  // Keep for worker-specific images
-  avatar      String?  // NEW: Profile picture
+  image       String?
+  avatar      String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -61,4 +66,110 @@ model Ministry {
   updatedAt   DateTime @updatedAt
 
   workers Worker[]
+  events  Event[]
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  date        DateTime
+  startTime   String?
+  endTime     String?
+  location    String?
+  type        String   @default("SERVICE") // SERVICE, MEETING, OUTREACH, SPECIAL, SOCIAL
+  status      String   @default("SCHEDULED") // SCHEDULED, CANCELLED, COMPLETED
+  image       String?
+  maxAttendees Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  ministry    Ministry? @relation(fields: [ministryId], references: [id])
+  ministryId  String?
+  createdBy   User      @relation("EventCreator", fields: [createdById], references: [id])
+  createdById String
+
+  rsvps RSVP[]
+  attendances Attendance[]
+  notifications Notification[]
+}
+
+model RSVP {
+  id        String   @id @default(cuid())
+  status    String   @default("GOING") // GOING, NOT_GOING, MAYBE
+  guests    Int      @default(0)
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId String
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@unique([eventId, userId])
+}
+
+model Attendance {
+  id        String   @id @default(cuid())
+  checkInTime DateTime @default(now())
+  checkOutTime DateTime?
+  status    String   @default("PRESENT") // PRESENT, ABSENT, EXCUSED, LATE
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId String
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@unique([eventId, userId, checkInTime])
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  title       String
+  message     String
+  type        String   @default("ANNOUNCEMENT") // ANNOUNCEMENT, EVENT_REMINDER, SYSTEM, PRAYER_REQUEST
+  priority    String   @default("NORMAL") // LOW, NORMAL, HIGH, URGENT
+  status      String   @default("UNREAD") // UNREAD, READ, ARCHIVED
+  actionUrl   String?  // URL for click action
+  scheduledFor DateTime? // For scheduled notifications
+  sentAt      DateTime? // When actually sent
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId  String
+  
+  event   Event? @relation(fields: [eventId], references: [id])
+  eventId String?
+}
+
+model UserPreferences {
+  id        String @id @default(cuid())
+  // Notification preferences
+  emailNotifications Boolean @default(true)
+  smsNotifications   Boolean @default(false)
+  pushNotifications  Boolean @default(true)
+  eventReminders     Boolean @default(true)
+  announcementAlerts Boolean @default(true)
+  prayerRequestAlerts Boolean @default(true)
+  
+  // Reminder timing
+  eventReminderHours Int @default(24) // Hours before event to send reminder
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user   User   @relation(fields: [userId], references: [id])
+  userId String @unique
 }
