@@ -1,23 +1,14 @@
-import jwt from 'jsonwebtoken'
+import * as jwt from 'jsonwebtoken'
+import { Request } from 'express'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-church-super-secret-key-change-in-production'
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d'
+const JWT_SECRET = process.env.JWT_SECRET || 'your-fallback-secret-key'
 
-export interface JwtPayload {
-  userId: string
-  username: string
-  email: string
-  role: string
+export const generateToken = (payload: any): string => {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' })
 }
 
-export const generateToken = (payload: JwtPayload): string => {
-  return jwt.sign(payload, JWT_SECRET, {
-    expiresIn: JWT_EXPIRES_IN
-  } as jwt.SignOptions)
-}
-
-export const verifyToken = (token: string): JwtPayload => {
-  return jwt.verify(token, JWT_SECRET) as JwtPayload
+export const verifyToken = (token: string): any => {
+  return jwt.verify(token, JWT_SECRET)
 }
 
 export const extractTokenFromHeader = (authHeader: string | undefined): string | null => {

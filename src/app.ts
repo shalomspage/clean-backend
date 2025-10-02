@@ -9,6 +9,9 @@ import workerRoutes from './routes/workerRoutes'
 import eventRoutes from './routes/eventRoutes'
 import attendanceRoutes from './routes/attendanceRoutes'
 import notificationRoutes from './routes/notificationRoutes'
+import postRoutes from './routes/postRoutes'
+import prayerRoutes from './routes/prayerRoutes'
+import donationRoutes from './routes/donationRoutes'
 
 const app = express()
 
@@ -41,6 +44,30 @@ app.use('/api/workers', workerRoutes)
 app.use('/api/events', eventRoutes)
 app.use('/api/attendance', attendanceRoutes)
 app.use('/api/notifications', notificationRoutes)
+app.use('/api/posts', postRoutes)
+app.use('/api/prayers', prayerRoutes)
+app.use('/api/donations', donationRoutes)
+
+// Debug route to see all registered routes
+app.get('/api/debug/routes', (req, res) => {
+  const routes: string[] = [];
+  
+  app._router.stack.forEach((middleware: any) => {
+    if (middleware.route) {
+      routes.push(`${Object.keys(middleware.route.methods)[0].toUpperCase()} ${middleware.route.path}`);
+    } else if (middleware.name === 'router') {
+      middleware.handle.stack.forEach((handler: any) => {
+        if (handler.route) {
+          const method = Object.keys(handler.route.methods)[0].toUpperCase();
+          const path = handler.route.path;
+          routes.push(`${method} ${path}`);
+        }
+      });
+    }
+  });
+  
+  res.json({ routes: routes.sort() });
+});
 
 // 404 handler
 app.use('*', (_req, res) => {

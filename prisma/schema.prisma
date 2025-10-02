@@ -11,30 +11,37 @@ datasource db {
 }
 
 model User {
-  id                  String   @id @default(cuid())
-  username            String   @unique
-  email               String   @unique
-  password            String
-  firstName           String
-  lastName            String
-  phone               String?
-  avatar              String?
-  role                String   @default("MEMBER")
-  resetToken          String?
-  resetTokenExpires   DateTime?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  id                String    @id @default(cuid())
+  username          String    @unique
+  email             String    @unique
+  password          String
+  firstName         String
+  lastName          String
+  phone             String?
+  avatar            String?
+  role              String    @default("MEMBER")
+  resetToken        String?
+  resetTokenExpires DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
-  workers Worker[]
-  events  Event[]    @relation("EventCreator")
-  rsvps   RSVP[]
-  attendances Attendance[]
-  notifications Notification[]
-  userPreferences UserPreferences?
+  workers            Worker[]
+  events             Event[]             @relation("EventCreator")
+  rsvps              RSVP[]
+  attendances        Attendance[]
+  notifications      Notification[]
+  userPreferences    UserPreferences?
+  posts              Post[]
+  comments           Comment[]
+  prayerRequests     PrayerRequest[]
+  prayers            Prayer[]
+  prayerUpdates      PrayerUpdate[]
+  donations          Donation[] // ADDED: Relation to Donation
+  recurringDonations RecurringDonation[] // ADDED: Relation to RecurringDonation
 }
 
 model Worker {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   firstName   String
   lastName    String
   email       String
@@ -48,12 +55,12 @@ model Worker {
   role        String?
   image       String?
   avatar      String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   // Relations
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
 
   ministries Ministry[]
 }
@@ -65,24 +72,25 @@ model Ministry {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  workers Worker[]
-  events  Event[]
+  workers        Worker[]
+  events         Event[]
+  prayerRequests PrayerRequest[]
 }
 
 model Event {
-  id          String   @id @default(cuid())
-  title       String
-  description String?
-  date        DateTime
-  startTime   String?
-  endTime     String?
-  location    String?
-  type        String   @default("SERVICE") // SERVICE, MEETING, OUTREACH, SPECIAL, SOCIAL
-  status      String   @default("SCHEDULED") // SCHEDULED, CANCELLED, COMPLETED
-  image       String?
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  date         DateTime
+  startTime    String?
+  endTime      String?
+  location     String?
+  type         String   @default("SERVICE") // SERVICE, MEETING, OUTREACH, SPECIAL, SOCIAL
+  status       String   @default("SCHEDULED") // SCHEDULED, CANCELLED, COMPLETED
+  image        String?
   maxAttendees Int?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   // Relations
   ministry    Ministry? @relation(fields: [ministryId], references: [id])
@@ -90,8 +98,8 @@ model Event {
   createdBy   User      @relation("EventCreator", fields: [createdById], references: [id])
   createdById String
 
-  rsvps RSVP[]
-  attendances Attendance[]
+  rsvps         RSVP[]
+  attendances   Attendance[]
   notifications Notification[]
 }
 
@@ -104,72 +112,224 @@ model RSVP {
   updatedAt DateTime @updatedAt
 
   // Relations
-  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
   eventId String
-  
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String
 
   @@unique([eventId, userId])
 }
 
 model Attendance {
-  id        String   @id @default(cuid())
-  checkInTime DateTime @default(now())
+  id           String    @id @default(cuid())
+  checkInTime  DateTime  @default(now())
   checkOutTime DateTime?
-  status    String   @default("PRESENT") // PRESENT, ABSENT, EXCUSED, LATE
-  notes     String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  status       String    @default("PRESENT") // PRESENT, ABSENT, EXCUSED, LATE
+  notes        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   // Relations
-  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
   eventId String
-  
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String
 
   @@unique([eventId, userId, checkInTime])
 }
 
 model Notification {
-  id          String   @id @default(cuid())
-  title       String
-  message     String
-  type        String   @default("ANNOUNCEMENT") // ANNOUNCEMENT, EVENT_REMINDER, SYSTEM, PRAYER_REQUEST
-  priority    String   @default("NORMAL") // LOW, NORMAL, HIGH, URGENT
-  status      String   @default("UNREAD") // UNREAD, READ, ARCHIVED
-  actionUrl   String?  // URL for click action
+  id           String    @id @default(cuid())
+  title        String
+  message      String
+  type         String    @default("ANNOUNCEMENT") // ANNOUNCEMENT, EVENT_REMINDER, SYSTEM, PRAYER_REQUEST
+  priority     String    @default("NORMAL") // LOW, NORMAL, HIGH, URGENT
+  status       String    @default("UNREAD") // UNREAD, READ, ARCHIVED
+  actionUrl    String? // URL for click action
   scheduledFor DateTime? // For scheduled notifications
-  sentAt      DateTime? // When actually sent
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  sentAt       DateTime? // When actually sent
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   // Relations
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId  String
-  
-  event   Event? @relation(fields: [eventId], references: [id])
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  event   Event?  @relation(fields: [eventId], references: [id])
   eventId String?
 }
 
 model UserPreferences {
-  id        String @id @default(cuid())
+  id                  String  @id @default(cuid())
   // Notification preferences
-  emailNotifications Boolean @default(true)
-  smsNotifications   Boolean @default(false)
-  pushNotifications  Boolean @default(true)
-  eventReminders     Boolean @default(true)
-  announcementAlerts Boolean @default(true)
+  emailNotifications  Boolean @default(true)
+  smsNotifications    Boolean @default(false)
+  pushNotifications   Boolean @default(true)
+  eventReminders      Boolean @default(true)
+  announcementAlerts  Boolean @default(true)
   prayerRequestAlerts Boolean @default(true)
-  
+
   // Reminder timing
   eventReminderHours Int @default(24) // Hours before event to send reminder
-  
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   // Relations
   user   User   @relation(fields: [userId], references: [id])
   userId String @unique
+}
+
+model Post {
+  id          String    @id @default(cuid())
+  title       String
+  content     String
+  excerpt     String?
+  slug        String    @unique
+  status      String    @default("DRAFT")
+  publishedAt DateTime?
+  featured    Boolean   @default(false)
+  category    String    @default("ANNOUNCEMENT")
+  image       String?
+
+  // Relations
+  author   User   @relation(fields: [authorId], references: [id])
+  authorId String
+
+  comments Comment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Comment {
+  id      String @id @default(cuid())
+  content String
+  status  String @default("PENDING")
+
+  // Relations
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId String
+
+  author   User   @relation(fields: [authorId], references: [id])
+  authorId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PrayerRequest {
+  id          String  @id @default(cuid())
+  title       String
+  description String
+  status      String  @default("ACTIVE")
+  isAnonymous Boolean @default(false)
+  isUrgent    Boolean @default(false)
+  isPublic    Boolean @default(true)
+
+  // Relations
+  author     User      @relation(fields: [authorId], references: [id])
+  authorId   String
+  ministry   Ministry? @relation(fields: [ministryId], references: [id])
+  ministryId String?
+
+  // Engagement
+  prayers Prayer[]
+  updates PrayerUpdate[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Prayer {
+  id              String        @id @default(cuid())
+  prayerRequest   PrayerRequest @relation(fields: [prayerRequestId], references: [id], onDelete: Cascade)
+  prayerRequestId String
+  user            User          @relation(fields: [userId], references: [id])
+  userId          String
+  createdAt       DateTime      @default(now())
+
+  @@unique([prayerRequestId, userId])
+}
+
+model PrayerUpdate {
+  id              String        @id @default(cuid())
+  prayerRequest   PrayerRequest @relation(fields: [prayerRequestId], references: [id], onDelete: Cascade)
+  prayerRequestId String
+  content         String
+  author          User          @relation(fields: [authorId], references: [id])
+  authorId        String
+  createdAt       DateTime      @default(now())
+}
+
+model Donation {
+  id            String  @id @default(cuid())
+  donorName     String
+  email         String?
+  amount        Float
+  currency      String  @default("USD")
+  paymentMethod String
+  paymentStatus String  @default("completed")
+  isRecurring   Boolean @default(false)
+  frequency     String? // MONTHLY, QUARTERLY, YEARLY
+  message       String?
+  isAnonymous   Boolean @default(false)
+  category      String  @default("GENERAL") // GENERAL, BUILDING, MISSIONS, OUTREACH
+
+  // Relations - with proper reverse relations
+  donor   User?   @relation(fields: [donorId], references: [id], onDelete: SetNull)
+  donorId String?
+
+  // Campaign relation (optional)
+  campaign   DonationCampaign? @relation(fields: [campaignId], references: [id])
+  campaignId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("donations")
+}
+
+model DonationCampaign {
+  id            String    @id @default(cuid())
+  title         String
+  description   String?
+  goalAmount    Float?
+  currentAmount Float     @default(0)
+  startDate     DateTime
+  endDate       DateTime?
+  status        String    @default("ACTIVE") // ACTIVE, COMPLETED, CANCELLED
+  image         String?
+
+  // Relations
+  donations Donation[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("donation_campaigns")
+}
+
+model RecurringDonation {
+  id              String    @id @default(cuid())
+  donorName       String
+  email           String
+  amount          Float
+  currency        String    @default("USD")
+  paymentMethod   String
+  frequency       String // MONTHLY, QUARTERLY, YEARLY
+  status          String    @default("active") // active, paused, cancelled
+  nextPaymentDate DateTime
+  lastPaymentDate DateTime?
+
+  // Relations
+  donor   User?   @relation(fields: [donorId], references: [id], onDelete: SetNull)
+  donorId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("recurring_donations")
 }
